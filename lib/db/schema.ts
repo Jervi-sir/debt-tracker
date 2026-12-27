@@ -60,6 +60,7 @@ export const transactions = pgTable("transactions", {
   type: transactionTypeEnum("type").notNull(), // SEND or RECEIVE
   note: text("note"),
   attachmentUrl: text("attachment_url"),
+  extraAttachmentUrls: text("extra_attachment_urls").array().notNull().default([]),
   date: timestamp("date").defaultNow().notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });

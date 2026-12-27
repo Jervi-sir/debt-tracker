@@ -32,7 +32,7 @@ export function DeleteTransactionButton({
         variant="ghost"
         size="sm"
         onClick={handleDelete}
-        className="h-9 w-9 p-0 rounded-full hover:bg-rose-100 dark:hover:bg-rose-500/20 text-rose-600"
+        className="h-8 w-8 border-2 border-black bg-white p-0 text-black hover:bg-rose-400 dark:border-zinc-700 dark:bg-[#1c1c1f] dark:text-rose-400 dark:hover:border-rose-500/50 dark:hover:bg-rose-500/15 dark:hover:text-rose-300"
       >
         <Trash className="h-4 w-4" />
       </Button>

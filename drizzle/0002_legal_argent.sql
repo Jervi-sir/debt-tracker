@@ -1,0 +1,2 @@
+ALTER TABLE "transactions" ADD COLUMN IF NOT EXISTS "attachment_url" text;--> statement-breakpoint
+ALTER TABLE "transactions" ADD COLUMN IF NOT EXISTS "extra_attachment_urls" text[] DEFAULT '{}' NOT NULL;

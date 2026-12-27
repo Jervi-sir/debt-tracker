@@ -325,7 +325,12 @@ export function TransactionForm({
     >
       <DialogTrigger asChild>
         {trigger || (
-          <Button className={"rounded-2xl px-2 shadow-lg " + buttonClassName}>
+          <Button
+            className={cn(
+              "border-2 border-black bg-[#fde047] px-3 font-mono text-xs font-black uppercase tracking-wider text-black shadow-[3px_3px_0px_0px_#000] transition-all hover:bg-[#facc15] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none dark:border-zinc-600 dark:bg-[#facc15] dark:shadow-[3px_3px_0px_0px_#000]",
+              buttonClassName,
+            )}
+          >
             {mode === "edit" ? (
               <>
                 <Pencil className="mr-2 h-4 w-4" /> Edit Transaction
@@ -338,7 +343,7 @@ export function TransactionForm({
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="flex max-h-[85vh] flex-col overflow-hidden rounded-3xl p-0 sm:max-w-[450px]">
+      <DialogContent className="flex max-h-[85vh] flex-col overflow-hidden border-2 border-black bg-white p-0 shadow-[8px_8px_0px_0px_#000] dark:border-zinc-700 dark:bg-[#141416] dark:shadow-[8px_8px_0px_0px_#000] sm:max-w-[450px]">
         <DialogHeader className="shrink-0 px-6 pt-6">
           <DialogTitle>
             {mode === "edit" ? "Edit Transaction" : "Record Transaction"}
@@ -357,7 +362,7 @@ export function TransactionForm({
                   className={cn(
                     "flex-1 flex items-center justify-center gap-2 py-3 rounded-xl transition-all text-sm font-bold font-sans",
                     type === "SEND"
-                      ? "bg-white dark:bg-black shadow-sm text-rose-600"
+                      ? "bg-white dark:bg-black shadow-sm text-rose-600 dark:text-rose-400"
                       : "text-muted-foreground hover:bg-white/50 dark:hover:bg-black/50",
                   )}
                 >
@@ -369,7 +374,7 @@ export function TransactionForm({
                   className={cn(
                     "flex-1 flex items-center justify-center gap-2 py-3 rounded-xl transition-all text-sm font-bold font-sans",
                     type === "RECEIVE"
-                      ? "bg-white dark:bg-black shadow-sm text-emerald-600"
+                      ? "bg-white dark:bg-black shadow-sm text-emerald-600 dark:text-emerald-400"
                       : "text-muted-foreground hover:bg-white/50 dark:hover:bg-black/50",
                   )}
                 >
@@ -497,7 +502,7 @@ export function TransactionForm({
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
                     required
-                    className="h-12 rounded-xl"
+                    className="h-12 rounded-xl dark:[color-scheme:dark]"
                   />
                 </div>
 

@@ -15,6 +15,13 @@
       "when": 1775513325955,
       "tag": "0001_melted_ink",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798382681866,
+      "tag": "0002_legal_argent",
+      "breakpoints": true
     }
   ]
 }

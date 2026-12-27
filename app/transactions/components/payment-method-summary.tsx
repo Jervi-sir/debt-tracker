@@ -94,26 +94,26 @@ export function PaymentMethodSummary({
   );
 
   return (
-    <div className="bg-transparent space-y-6 py-2 pb-0">
-      <div className="flex flex-col sm:flex-row items-center gap-4">
-        <div className="flex gap-4 flex-1">{leftComponent}</div>
+    <div className="bg-transparent pb-0">
+      <div className="flex flex-col sm:flex-row items-center ">
+        <div className="flex min-w-0 w-full sm:w-auto sm:flex-1">{leftComponent}</div>
 
-        <div className="w-full sm:w-[280px]">
+        {/* <div className="w-full sm:w-[280px]">
           <SelectMany
             options={options}
             value={selectedIds}
             onValueChange={setSelectedIds}
             placeholder="Filter methods..."
           />
-        </div>
-        <div className="flex bg-zinc-100 dark:bg-zinc-800 p-1 rounded-xl">
+        </div> */}
+        {/* <div className="flex border-2 border-black bg-white p-1 dark:border-zinc-700 dark:bg-[#141416]">
           <button
             onClick={() => setViewMode("grid")}
             className={cn(
-              "p-1.5 rounded-lg transition-all",
+              "p-1.5 transition-all",
               viewMode === "grid"
-                ? "bg-white dark:bg-zinc-700 shadow-sm text-primary"
-                : "text-muted-foreground hover:text-foreground",
+                ? "bg-black text-white dark:bg-[#facc15] dark:text-black"
+                : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800",
             )}
           >
             <LayoutGrid size={14} />
@@ -121,84 +121,92 @@ export function PaymentMethodSummary({
           <button
             onClick={() => setViewMode("table")}
             className={cn(
-              "p-1.5 rounded-lg transition-all",
+              "p-1.5 transition-all",
               viewMode === "table"
-                ? "bg-white dark:bg-zinc-700 shadow-sm text-primary"
-                : "text-muted-foreground hover:text-foreground",
+                ? "bg-black text-white dark:bg-[#facc15] dark:text-black"
+                : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800",
             )}
           >
             <List size={14} />
           </button>
-        </div>
+        </div> */}
       </div>
 
       {filteredMethods.length === 0 ? (
-        <div className="py-10 border-2 border-dashed border-zinc-100 dark:border-zinc-800 rounded-2xl flex flex-col items-center justify-center text-center">
-          <p className="text-xs text-muted-foreground">
-            No payment methods selected to show.
-          </p>
-          <button
-            onClick={() => setSelectedIds(paymentMethods.map((pm) => pm.id))}
-            className="mt-2 text-xs font-bold text-primary hover:underline"
-          >
-            Show All
-          </button>
-        </div>
+        <></>
+        // <div className="flex flex-col items-center justify-center border-2 border-dashed border-black bg-white py-10 text-center dark:border-zinc-700 dark:bg-[#141416]">
+        //   <p className="font-mono text-xs font-bold uppercase text-muted-foreground">
+        //     No payment methods selected to show.
+        //   </p>
+        //   <button
+        //     onClick={() => setSelectedIds(paymentMethods.map((pm) => pm.id))}
+        //     className="mt-3 border-2 border-black bg-[#fde047] px-3 py-1 font-mono text-xs font-black uppercase text-black shadow-[3px_3px_0px_0px_#000] transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none dark:border-zinc-600 dark:bg-[#facc15] dark:shadow-[3px_3px_0px_0px_#000]"
+        //   >
+        //     Show All
+        //   </button>
+        // </div>
       ) : viewMode === "grid" ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 font-sans">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filteredMethods.map((pm) => (
             <div
               key={pm.id}
-              className="group flex flex-col p-5 rounded-2xl border border-border bg-transparent hover:border-primary/50 transition-all"
+              className="group flex flex-col border-2 border-black bg-white p-5 shadow-[4px_4px_0px_0px_#000] transition-all hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[5px_5px_0px_0px_#000] dark:border-zinc-700 dark:bg-[#141416] dark:shadow-[4px_4px_0px_0px_#000] dark:hover:border-zinc-500"
             >
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest group-hover:text-primary transition-colors">
+              <div className="mb-3 flex items-center justify-between">
+                <span className="font-mono text-[11px] font-black uppercase tracking-widest text-zinc-600 dark:text-zinc-400">
                   {pm.name}
                 </span>
               </div>
-              <span className="text-xl font-black tracking-tight tabular-nums">
+              <span className="font-mono text-xl font-black tracking-tight tabular-nums">
                 {formatTransactionAmount(pm.balance, "DZD")}
               </span>
             </div>
           ))}
 
           {/* Total Card */}
-          <div className="group flex flex-col p-5 rounded-2xl border border-dashed border-primary/30 bg-primary/5 hover:bg-primary/10 transition-all">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-[10px] font-bold text-primary uppercase tracking-widest">
+          <div className="group flex flex-col border-2 border-black bg-[#fde047] p-5 text-black shadow-[4px_4px_0px_0px_#000] dark:border-zinc-600 dark:bg-[#1e1b0a] dark:text-[#facc15] dark:shadow-[4px_4px_0px_0px_#000]">
+            <div className="mb-3 flex items-center justify-between">
+              <span className="font-mono text-[11px] font-black uppercase tracking-widest">
                 Total Combined
               </span>
             </div>
-            <span className="text-xl font-black tracking-tight tabular-nums text-primary">
+            <span className="font-mono text-xl font-black tracking-tight tabular-nums">
               {formatTransactionAmount(totalBalance.toString(), "DZD")}
             </span>
           </div>
         </div>
       ) : (
-        <div className="bg-white dark:bg-[#09090B] rounded-2xl ring-1 ring-border overflow-hidden">
+        <div className="overflow-hidden border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000] dark:border-zinc-700 dark:bg-[#141416] dark:shadow-[5px_5px_0px_0px_#000]">
           <Table>
             <TableHeader>
-              <TableRow className="hover:bg-transparent border-b">
-                <TableHead>Payment Method</TableHead>
-                <TableHead className="text-right">Balance</TableHead>
+              <TableRow className="border-b-2 border-black bg-zinc-100 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-[#1c1c1f] dark:hover:bg-[#1c1c1f]">
+                <TableHead className="font-mono text-[11px] font-black uppercase tracking-widest text-black dark:text-zinc-300">
+                  Payment Method
+                </TableHead>
+                <TableHead className="text-right font-mono text-[11px] font-black uppercase tracking-widest text-black dark:text-zinc-300">
+                  Balance
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredMethods.map((pm) => (
-                <TableRow key={pm.id} className="h-12">
-                  <TableCell className="font-bold uppercase text-[10px] tracking-widest">
+                <TableRow
+                  key={pm.id}
+                  className="h-12 border-b border-black/20 dark:border-zinc-800"
+                >
+                  <TableCell className="font-mono text-xs font-black uppercase tracking-wider">
                     {pm.name}
                   </TableCell>
-                  <TableCell className="text-right tabular-nums font-bold tracking-tight text-sm">
+                  <TableCell className="text-right font-mono text-sm font-black tracking-tight tabular-nums">
                     {formatTransactionAmount(pm.balance, "DZD")}
                   </TableCell>
                 </TableRow>
               ))}
-              <TableRow className="bg-primary/5 hover:bg-primary/5">
-                <TableCell className="font-bold uppercase text-[10px] tracking-widest text-primary">
+              <TableRow className="border-t-2 border-black bg-[#fde047] text-black hover:bg-[#fde047] dark:border-zinc-700 dark:bg-[#1e1b0a] dark:text-[#facc15] dark:hover:bg-[#1e1b0a]">
+                <TableCell className="font-mono text-xs font-black uppercase tracking-widest">
                   Total Combined
                 </TableCell>
-                <TableCell className="text-right tabular-nums font-bold tracking-tight text-sm text-primary">
+                <TableCell className="text-right font-mono text-sm font-black tracking-tight tabular-nums">
                   {formatTransactionAmount(totalBalance.toString(), "DZD")}
                 </TableCell>
               </TableRow>

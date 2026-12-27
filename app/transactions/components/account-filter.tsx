@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 type AccountFilterProps = {
   accounts: { id: string; name: string }[];
@@ -17,30 +18,40 @@ export function AccountFilter({
 
   function handleChange(accountId: string) {
     const params = new URLSearchParams(searchParams.toString());
-
-    if (accountId === "all") {
-      params.delete("account");
-    } else {
-      params.set("account", accountId);
-    }
+    params.set("account", accountId);
 
     const query = params.toString();
     router.replace(query ? `${pathname}?${query}` : pathname);
   }
 
+  const activeId = selectedAccountId ?? accounts[0]?.id;
+
   return (
-    <select
-      name="account"
-      value={selectedAccountId ?? "all"}
-      onChange={(event) => handleChange(event.target.value)}
-      className="h-8 w-[220px] rounded-lg border bg-white px-1 text-sm font-medium text-zinc-900 shadow-sm outline-none transition-all focus:ring-2 focus:ring-primary/20 dark:bg-zinc-900 dark:text-zinc-100"
+    <div
+      role="tablist"
+      aria-label="Filter transactions by account"
+      className="flex max-w-full items-center gap-2 overflow-x-auto pb-1"
     >
-      <option value="all">All accounts</option>
-      {accounts.map((account) => (
-        <option key={account.id} value={account.id}>
-          {account.name}
-        </option>
-      ))}
-    </select>
+      {accounts.map((tab) => {
+        const isActive = activeId === tab.id;
+        return (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={isActive}
+            onClick={() => handleChange(tab.id)}
+            className={cn(
+              "whitespace-nowrap border-2 px-3.5 py-1.5 font-mono text-xs font-black uppercase tracking-wider transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none",
+              isActive
+                ? "border-black bg-[#fde047] text-black shadow-[3px_3px_0px_0px_#000] dark:border-zinc-600 dark:bg-[#facc15] dark:text-black dark:shadow-[3px_3px_0px_0px_#000]"
+                : "border-black bg-white text-black hover:bg-zinc-100 dark:border-zinc-700 dark:bg-[#141416] dark:text-zinc-300 dark:hover:border-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-100",
+            )}
+          >
+            {tab.name}
+          </button>
+        );
+      })}
+    </div>
   );
 }

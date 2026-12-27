@@ -26,6 +26,7 @@ type CreateTransactionInput = {
   type: TransactionType;
   note?: string;
   attachmentUrl?: string | null;
+  extraAttachmentUrls?: string[];
   date?: Date;
 };
 
@@ -37,6 +38,7 @@ type UpdateTransactionInput = {
   type: TransactionType;
   note?: string;
   attachmentUrl?: string | null;
+  extraAttachmentUrls?: string[];
   removeAttachment?: boolean;
   date?: Date;
 };
@@ -44,6 +46,20 @@ type UpdateTransactionInput = {
 function normalizeOptionalText(value?: string) {
   const trimmed = value?.trim();
   return trimmed ? trimmed : null;
+}
+
+function normalizeUrlList(urls?: string[]) {
+  if (!urls?.length) {
+    return [];
+  }
+
+  return Array.from(
+    new Set(
+      urls
+        .map((url) => url.trim())
+        .filter(Boolean),
+    ),
+  );
 }
 
 function parseAmount(value: string) {
@@ -117,6 +133,7 @@ export async function getTransactions() {
       type: transactions.type,
       note: transactions.note,
       attachmentUrl: transactions.attachmentUrl,
+      extraAttachmentUrls: transactions.extraAttachmentUrls,
       date: transactions.date,
       createdAt: transactions.createdAt,
       account: {
@@ -175,6 +192,7 @@ export async function createTransaction(data: CreateTransactionInput) {
       type: data.type,
       note: normalizeOptionalText(data.note),
       attachmentUrl: normalizeOptionalText(data.attachmentUrl ?? undefined),
+      extraAttachmentUrls: normalizeUrlList(data.extraAttachmentUrls),
       date: data.date || new Date(),
     });
 
@@ -229,6 +247,11 @@ export async function updateTransaction(data: UpdateTransactionInput) {
     ? null
     : normalizeOptionalText(data.attachmentUrl ?? existingTransaction.attachmentUrl ?? undefined);
 
+  const nextExtraAttachmentUrls =
+    data.extraAttachmentUrls !== undefined
+      ? normalizeUrlList(data.extraAttachmentUrls)
+      : existingTransaction.extraAttachmentUrls;
+
   await db.transaction(async (tx) => {
     const oldAmount = Number(existingTransaction.amount);
     const oldAccountBalanceChange = getAccountBalanceChange(
@@ -254,6 +277,7 @@ export async function updateTransaction(data: UpdateTransactionInput) {
         type: data.type,
         note: normalizeOptionalText(data.note),
         attachmentUrl: nextAttachmentUrl,
+        extraAttachmentUrls: nextExtraAttachmentUrls,
         date: data.date || existingTransaction.date,
       })
       .where(eq(transactions.id, data.id));
@@ -293,11 +317,23 @@ export async function updateTransaction(data: UpdateTransactionInput) {
     }
   });
 
+  const removedProofUrls = new Set<string>();
+
   if (
     existingTransaction.attachmentUrl &&
     existingTransaction.attachmentUrl !== nextAttachmentUrl
   ) {
-    await deleteProofImage(existingTransaction.attachmentUrl);
+    removedProofUrls.add(existingTransaction.attachmentUrl);
+  }
+
+  for (const url of existingTransaction.extraAttachmentUrls) {
+    if (!nextExtraAttachmentUrls.includes(url) && url !== nextAttachmentUrl) {
+      removedProofUrls.add(url);
+    }
+  }
+
+  for (const url of removedProofUrls) {
+    await deleteProofImage(url);
   }
 
   revalidatePath("/transactions");
@@ -316,7 +352,19 @@ export async function deleteTransaction(id: string) {
 
   if (!txData) return;
 
-  await deleteProofImage(txData.attachmentUrl);
+  const proofUrlsToDelete = new Set<string>();
+
+  if (txData.attachmentUrl) {
+    proofUrlsToDelete.add(txData.attachmentUrl);
+  }
+
+  for (const url of txData.extraAttachmentUrls) {
+    proofUrlsToDelete.add(url);
+  }
+
+  for (const url of proofUrlsToDelete) {
+    await deleteProofImage(url);
+  }
 
   await db.transaction(async (tx) => {
     const amountNum = Number(txData.amount);
