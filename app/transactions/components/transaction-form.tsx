@@ -54,6 +54,7 @@ type TransactionFormTransaction = {
   type: "SEND" | "RECEIVE";
   note: string | null;
   attachmentUrl: string | null;
+  extraAttachmentUrls?: string[];
   date: string | Date;
 };
 
@@ -148,6 +149,7 @@ export function TransactionForm({
       note: transaction?.note ?? "",
       type: transaction?.type ?? "SEND",
       attachmentUrl: transaction?.attachmentUrl ?? null,
+      extraAttachmentUrls: transaction?.extraAttachmentUrls ?? [],
     }),
     [defaultAccountId, transaction],
   );
@@ -170,6 +172,12 @@ export function TransactionForm({
     initialValues.attachmentUrl,
   );
   const [removeAttachment, setRemoveAttachment] = useState(false);
+  const [existingExtraUrls, setExistingExtraUrls] = useState<string[]>(
+    initialValues.extraAttachmentUrls,
+  );
+  const [extraFiles, setExtraFiles] = useState<
+    { file: File; previewUrl: string }[]
+  >([]);
   const [preparingImage, setPreparingImage] = useState(false);
 
   const resetForm = useCallback(() => {
@@ -183,6 +191,8 @@ export function TransactionForm({
     setFile(null);
     setPreviewUrl(initialValues.attachmentUrl);
     setRemoveAttachment(false);
+    setExistingExtraUrls(initialValues.extraAttachmentUrls);
+    setExtraFiles([]);
   }, [initialValues]);
 
   useEffect(() => {
@@ -219,6 +229,56 @@ export function TransactionForm({
     setFile(null);
     setPreviewUrl(null);
     setRemoveAttachment(Boolean(transaction?.attachmentUrl));
+  };
+
+  const handleExtraFilesChange = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const selectedFiles = Array.from(e.target.files ?? []);
+
+    if (selectedFiles.length === 0) {
+      return;
+    }
+
+    setPreparingImage(true);
+
+    try {
+      const processed = await Promise.all(
+        selectedFiles.map(async (selectedFile) => {
+          try {
+            const compressed = await compressImage(selectedFile);
+            return {
+              file: compressed,
+              previewUrl: URL.createObjectURL(compressed),
+            };
+          } catch (error) {
+            console.error(error);
+            return {
+              file: selectedFile,
+              previewUrl: URL.createObjectURL(selectedFile),
+            };
+          }
+        }),
+      );
+      setExtraFiles((prev) => [...prev, ...processed]);
+    } finally {
+      setPreparingImage(false);
+      e.target.value = "";
+    }
+  };
+
+  const removeExistingExtraUrl = (urlToRemove: string) => {
+    setExistingExtraUrls((prev) => prev.filter((url) => url !== urlToRemove));
+  };
+
+  const removeNewExtraFile = (indexToRemove: number) => {
+    setExtraFiles((prev) => {
+      const target = prev[indexToRemove];
+      if (target) {
+        URL.revokeObjectURL(target.previewUrl);
+      }
+      return prev.filter((_, index) => index !== indexToRemove);
+    });
   };
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -267,6 +327,30 @@ export function TransactionForm({
         attachmentUrl = publicUrlData.publicUrl;
       }
 
+      const uploadedExtraUrls: string[] = [];
+
+      for (const item of extraFiles) {
+        const fileExt = item.file.name.split(".").pop();
+        const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
+        const filePath = `transaction-proofs/${fileName}`;
+
+        const { error: uploadError } = await supabase.storage
+          .from(PROOFS_BUCKET)
+          .upload(filePath, item.file);
+
+        if (uploadError) {
+          throw new Error("Failed to upload image: " + uploadError.message);
+        }
+
+        const { data: publicUrlData } = supabase.storage
+          .from(PROOFS_BUCKET)
+          .getPublicUrl(filePath);
+
+        uploadedExtraUrls.push(publicUrlData.publicUrl);
+      }
+
+      const extraAttachmentUrls = [...existingExtraUrls, ...uploadedExtraUrls];
+
       if (mode === "edit" && transaction) {
         await updateTransaction({
           id: transaction.id,
@@ -277,6 +361,7 @@ export function TransactionForm({
           type,
           note,
           attachmentUrl,
+          extraAttachmentUrls,
           removeAttachment,
         });
 
@@ -291,6 +376,7 @@ export function TransactionForm({
           type,
           note,
           attachmentUrl,
+          extraAttachmentUrls,
         });
 
         toast.success("Transaction recorded!");
@@ -559,6 +645,78 @@ export function TransactionForm({
                         />
                       </label>
                     )}
+                  </div>
+                </div>
+
+                <div className="grid gap-2">
+                  <Label>Extra Proofs / Images (Optional)</Label>
+                  <div className="flex flex-col gap-3">
+                    {(existingExtraUrls.length > 0 || extraFiles.length > 0) && (
+                      <div className="grid grid-cols-3 gap-2">
+                        {existingExtraUrls.map((url) => (
+                          <div
+                            key={url}
+                            className="relative aspect-square overflow-hidden border-2 border-black bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950"
+                          >
+                            <Image
+                              src={url}
+                              alt="Extra proof"
+                              fill
+                              className="object-cover"
+                            />
+                            <Button
+                              type="button"
+                              variant="destructive"
+                              size="icon"
+                              className="absolute right-1 top-1 h-6 w-6 p-0"
+                              onClick={() => removeExistingExtraUrl(url)}
+                            >
+                              <X className="h-3 w-3" />
+                            </Button>
+                          </div>
+                        ))}
+                        {extraFiles.map((item, idx) => (
+                          <div
+                            key={item.previewUrl}
+                            className="relative aspect-square overflow-hidden border-2 border-black bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950"
+                          >
+                            <Image
+                              src={item.previewUrl}
+                              alt={`New extra proof ${idx + 1}`}
+                              fill
+                              className="object-cover"
+                            />
+                            <Button
+                              type="button"
+                              variant="destructive"
+                              size="icon"
+                              className="absolute right-1 top-1 h-6 w-6 p-0"
+                              onClick={() => removeNewExtraFile(idx)}
+                            >
+                              <X className="h-3 w-3" />
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <label
+                      htmlFor={`extra-images-upload-${mode}-${transaction?.id ?? "new"}`}
+                      className="flex h-20 w-full cursor-pointer items-center justify-center gap-2 border-2 border-dashed border-zinc-300 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-900/50"
+                    >
+                      <Plus className="h-4 w-4 text-zinc-500" />
+                      <span className="font-mono text-xs font-bold uppercase text-zinc-500">
+                        Add extra images
+                      </span>
+                      <input
+                        id={`extra-images-upload-${mode}-${transaction?.id ?? "new"}`}
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        className="hidden"
+                        onChange={handleExtraFilesChange}
+                      />
+                    </label>
                   </div>
                 </div>
               </div>

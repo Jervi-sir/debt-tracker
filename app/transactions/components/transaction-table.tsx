@@ -24,6 +24,8 @@ import { cn } from "@/lib/utils";
 import {
   ArrowDownLeft,
   ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
   FileText,
   ImageIcon,
@@ -43,8 +45,9 @@ export const TransactionTable = ({
   paymentMethods: any;
 }) => {
   const { isEditMode } = useEditMode();
-  const [previewImage, setPreviewImage] = useState<{
-    url: string;
+  const [previewGallery, setPreviewGallery] = useState<{
+    urls: string[];
+    index: number;
     title: string;
   } | null>(null);
 
@@ -205,11 +208,19 @@ export const TransactionTable = ({
                       </TableCell>
                     </TableRow>
 
-                    {group.transactions.map((tx: any) => (
-                      <TableRow
-                        key={tx.id}
-                        className="group h-16 border-b border-black/15 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-800/40"
-                      >
+                    {group.transactions.map((tx: any) => {
+                      const proofUrls: string[] = [
+                        ...(tx.attachmentUrl ? [tx.attachmentUrl] : []),
+                        ...(Array.isArray(tx.extraAttachmentUrls)
+                          ? tx.extraAttachmentUrls
+                          : []),
+                      ];
+
+                      return (
+                        <TableRow
+                          key={tx.id}
+                          className="group h-16 border-b border-black/15 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-800/40"
+                        >
                         <TableCell className="font-bold uppercase tracking-tight">
                           {tx.account.name}
                         </TableCell>
@@ -228,19 +239,25 @@ export const TransactionTable = ({
                         <TableCell className="hidden max-w-[220px] truncate text-zinc-600 dark:text-zinc-400 md:table-cell">
                           <div className="flex items-center gap-2">
                             <span className="truncate">{tx.note || "-"}</span>
-                            {tx.attachmentUrl && (
+                            {proofUrls.length > 0 && (
                               <button
                                 type="button"
                                 onClick={() =>
-                                  setPreviewImage({
-                                    url: tx.attachmentUrl,
+                                  setPreviewGallery({
+                                    urls: proofUrls,
+                                    index: 0,
                                     title: tx.note || tx.account.name,
                                   })
                                 }
-                                aria-label="View proof image"
-                                className="inline-flex shrink-0 items-center border-2 border-black bg-sky-300 p-1 text-black transition-transform hover:-translate-x-[1px] hover:-translate-y-[1px] hover:shadow-[2px_2px_0px_0px_#000] dark:border-sky-500/40 dark:bg-sky-500/15 dark:text-sky-400 dark:hover:shadow-[2px_2px_0px_0px_#000]"
+                                aria-label="View proof images"
+                                className="inline-flex shrink-0 items-center gap-1 border-2 border-black bg-sky-300 px-1.5 py-1 text-black transition-transform hover:-translate-x-[1px] hover:-translate-y-[1px] hover:shadow-[2px_2px_0px_0px_#000] dark:border-sky-500/40 dark:bg-sky-500/15 dark:text-sky-400 dark:hover:shadow-[2px_2px_0px_0px_#000]"
                               >
                                 <ImageIcon size={12} />
+                                {proofUrls.length > 1 && (
+                                  <span className="font-mono text-[10px] font-black leading-none">
+                                    {proofUrls.length}
+                                  </span>
+                                )}
                               </button>
                             )}
                           </div>
@@ -289,6 +306,8 @@ export const TransactionTable = ({
                                   type: tx.type,
                                   note: tx.note,
                                   attachmentUrl: tx.attachmentUrl,
+                                  extraAttachmentUrls:
+                                    tx.extraAttachmentUrls ?? [],
                                   date: tx.date,
                                 }}
                                 trigger={
@@ -310,7 +329,8 @@ export const TransactionTable = ({
                           </TableCell>
                         )}
                       </TableRow>
-                    ))}
+                      );
+                    })}
                   </Fragment>
                 );
               })}
@@ -320,20 +340,29 @@ export const TransactionTable = ({
       )}
 
       <Dialog
-        open={Boolean(previewImage)}
+        open={Boolean(previewGallery)}
         onOpenChange={(open) => {
           if (!open) {
-            setPreviewImage(null);
+            setPreviewGallery(null);
           }
         }}
       >
         <DialogContent className="border-2 border-black bg-white p-4 shadow-[8px_8px_0px_0px_#000] dark:border-zinc-700 dark:bg-[#141416] dark:shadow-[8px_8px_0px_0px_#000] sm:max-w-2xl">
           <DialogHeader className="px-2">
             <DialogTitle className="flex items-center justify-between gap-4 pr-6 font-mono text-sm font-black uppercase tracking-wider">
-              <span className="truncate">{previewImage?.title || "Proof"}</span>
-              {previewImage && (
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="truncate">
+                  {previewGallery?.title || "Proof"}
+                </span>
+                {previewGallery && previewGallery.urls.length > 1 && (
+                  <span className="shrink-0 border-2 border-black bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] font-black text-black dark:border-zinc-600 dark:bg-[#1c1c1f] dark:text-zinc-200">
+                    {previewGallery.index + 1} / {previewGallery.urls.length}
+                  </span>
+                )}
+              </div>
+              {previewGallery && (
                 <a
-                  href={previewImage.url}
+                  href={previewGallery.urls[previewGallery.index]}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex shrink-0 items-center gap-1 border-2 border-black bg-[#fde047] px-2 py-1 font-mono text-[10px] font-black uppercase text-black transition-all hover:shadow-[2px_2px_0px_0px_#000] dark:border-zinc-600 dark:bg-[#facc15]"
@@ -343,14 +372,86 @@ export const TransactionTable = ({
               )}
             </DialogTitle>
           </DialogHeader>
-          {previewImage && (
-            <div className="relative h-[65vh] w-full overflow-hidden border-2 border-black bg-zinc-50 dark:border-zinc-700 dark:bg-[#0c0c0e]">
-              <Image
-                src={previewImage.url}
-                alt={previewImage.title || "Transaction proof"}
-                fill
-                className="object-contain"
-              />
+          {previewGallery && (
+            <div className="space-y-3">
+              <div className="relative h-[60vh] w-full overflow-hidden border-2 border-black bg-zinc-50 dark:border-zinc-700 dark:bg-[#0c0c0e]">
+                <Image
+                  src={previewGallery.urls[previewGallery.index]}
+                  alt={previewGallery.title || "Transaction proof"}
+                  fill
+                  className="object-contain"
+                />
+
+                {previewGallery.urls.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      aria-label="Previous image"
+                      onClick={() =>
+                        setPreviewGallery((prev) =>
+                          prev
+                            ? {
+                                ...prev,
+                                index:
+                                  (prev.index - 1 + prev.urls.length) %
+                                  prev.urls.length,
+                              }
+                            : null,
+                        )
+                      }
+                      className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center border-2 border-black bg-white text-black shadow-[2px_2px_0px_0px_#000] transition-colors hover:bg-[#fde047] dark:border-zinc-600 dark:bg-[#141416] dark:text-zinc-100 dark:hover:bg-[#facc15] dark:hover:text-black"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Next image"
+                      onClick={() =>
+                        setPreviewGallery((prev) =>
+                          prev
+                            ? {
+                                ...prev,
+                                index: (prev.index + 1) % prev.urls.length,
+                              }
+                            : null,
+                        )
+                      }
+                      className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center border-2 border-black bg-white text-black shadow-[2px_2px_0px_0px_#000] transition-colors hover:bg-[#fde047] dark:border-zinc-600 dark:bg-[#141416] dark:text-zinc-100 dark:hover:bg-[#facc15] dark:hover:text-black"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
+                  </>
+                )}
+              </div>
+
+              {previewGallery.urls.length > 1 && (
+                <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                  {previewGallery.urls.map((url, idx) => (
+                    <button
+                      key={`${url}-${idx}`}
+                      type="button"
+                      onClick={() =>
+                        setPreviewGallery((prev) =>
+                          prev ? { ...prev, index: idx } : null,
+                        )
+                      }
+                      className={cn(
+                        "relative h-14 w-14 shrink-0 overflow-hidden border-2 transition-all",
+                        previewGallery.index === idx
+                          ? "border-black shadow-[2px_2px_0px_0px_#000] dark:border-[#facc15]"
+                          : "border-black/25 opacity-60 hover:opacity-100 dark:border-zinc-700",
+                      )}
+                    >
+                      <Image
+                        src={url}
+                        alt={`Proof ${idx + 1}`}
+                        fill
+                        className="object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </DialogContent>

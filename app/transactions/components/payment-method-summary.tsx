@@ -131,20 +131,19 @@ export function PaymentMethodSummary({
           </button>
         </div> */}
       </div>
-
+      {/* 
       {filteredMethods.length === 0 ? (
-        <></>
-        // <div className="flex flex-col items-center justify-center border-2 border-dashed border-black bg-white py-10 text-center dark:border-zinc-700 dark:bg-[#141416]">
-        //   <p className="font-mono text-xs font-bold uppercase text-muted-foreground">
-        //     No payment methods selected to show.
-        //   </p>
-        //   <button
-        //     onClick={() => setSelectedIds(paymentMethods.map((pm) => pm.id))}
-        //     className="mt-3 border-2 border-black bg-[#fde047] px-3 py-1 font-mono text-xs font-black uppercase text-black shadow-[3px_3px_0px_0px_#000] transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none dark:border-zinc-600 dark:bg-[#facc15] dark:shadow-[3px_3px_0px_0px_#000]"
-        //   >
-        //     Show All
-        //   </button>
-        // </div>
+        <div className="flex flex-col items-center justify-center border-2 border-dashed border-black bg-white py-10 text-center dark:border-zinc-700 dark:bg-[#141416]">
+          <p className="font-mono text-xs font-bold uppercase text-muted-foreground">
+            No payment methods selected to show.
+          </p>
+          <button
+            onClick={() => setSelectedIds(paymentMethods.map((pm) => pm.id))}
+            className="mt-3 border-2 border-black bg-[#fde047] px-3 py-1 font-mono text-xs font-black uppercase text-black shadow-[3px_3px_0px_0px_#000] transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none dark:border-zinc-600 dark:bg-[#facc15] dark:shadow-[3px_3px_0px_0px_#000]"
+          >
+            Show All
+          </button>
+        </div>
       ) : viewMode === "grid" ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filteredMethods.map((pm) => (
@@ -163,7 +162,6 @@ export function PaymentMethodSummary({
             </div>
           ))}
 
-          {/* Total Card */}
           <div className="group flex flex-col border-2 border-black bg-[#fde047] p-5 text-black shadow-[4px_4px_0px_0px_#000] dark:border-zinc-600 dark:bg-[#1e1b0a] dark:text-[#facc15] dark:shadow-[4px_4px_0px_0px_#000]">
             <div className="mb-3 flex items-center justify-between">
               <span className="font-mono text-[11px] font-black uppercase tracking-widest">
@@ -213,7 +211,7 @@ export function PaymentMethodSummary({
             </TableBody>
           </Table>
         </div>
-      )}
+      )} */}
     </div>
   );
 }
