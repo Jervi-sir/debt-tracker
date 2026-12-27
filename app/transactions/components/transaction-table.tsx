@@ -139,7 +139,171 @@ export const TransactionTable = ({
       {filteredTransactions.length === 0 ? (
         <EmptyState />
       ) : (
-        <div className="overflow-hidden border-2 border-black bg-white shadow-[6px_6px_0px_0px_#000] dark:border-zinc-700 dark:bg-[#141416] dark:shadow-[6px_6px_0px_0px_#000]">
+        <>
+          {/* Mobile stacked table */}
+          <div className="overflow-hidden border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000] sm:hidden dark:border-zinc-700 dark:bg-[#141416] dark:shadow-[5px_5px_0px_0px_#000]">
+            {groupedByMonth.map((group) => {
+              const currencyEntries = Object.entries(group.totalsByCurrency);
+
+              return (
+                <div key={group.key}>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-y-2 border-black bg-[#fde047] px-3.5 py-2.5 text-black first:border-t-0 dark:border-zinc-700 dark:bg-[#1e1b0a] dark:text-[#facc15]">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-xs font-black uppercase tracking-widest">
+                        {group.label}
+                      </span>
+                      <span className="border-2 border-black bg-white px-1.5 py-0.5 font-mono text-[10px] font-black uppercase text-black dark:border-zinc-600 dark:bg-[#141416] dark:text-zinc-200">
+                        {group.transactions.length}{" "}
+                        {group.transactions.length === 1 ? "tx" : "txs"}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] font-black tracking-tight tabular-nums">
+                      {currencyEntries.map(([currency, total]) => (
+                        <span
+                          key={currency}
+                          className={cn(
+                            "border-2 border-black px-1.5 py-0.5",
+                            total >= 0
+                              ? "bg-emerald-300 text-black dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-400"
+                              : "bg-rose-300 text-black dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-400",
+                          )}
+                        >
+                          {total >= 0 ? "+" : "-"}
+                          {formatTransactionAmount(total, currency)}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="divide-y divide-black/15 dark:divide-zinc-800">
+                    {group.transactions.map((tx: any) => {
+                      const proofUrls: string[] = [
+                        ...(tx.attachmentUrl ? [tx.attachmentUrl] : []),
+                        ...(Array.isArray(tx.extraAttachmentUrls)
+                          ? tx.extraAttachmentUrls
+                          : []),
+                      ];
+
+                      return (
+                        <div
+                          key={tx.id}
+                          className="flex items-start justify-between gap-3 px-3.5 py-3"
+                        >
+                          {/* Left: Name + meta underneath */}
+                          <div className="min-w-0 flex-1 space-y-1.5">
+                            <p className="truncate text-sm font-black uppercase tracking-tight">
+                              {tx.account.name}
+                            </p>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="border border-black/30 bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-black dark:border-zinc-700 dark:bg-[#1c1c1f] dark:text-zinc-300">
+                                {tx.paymentMethod.name}
+                              </span>
+                              <span className="font-mono text-[10px] font-bold uppercase text-zinc-500 dark:text-zinc-400">
+                                {new Date(tx.date).toLocaleDateString(
+                                  undefined,
+                                  {
+                                    month: "short",
+                                    day: "numeric",
+                                  },
+                                )}
+                              </span>
+                            </div>
+                            {tx.note && (
+                              <p className="truncate font-mono text-[11px] text-zinc-600 dark:text-zinc-400">
+                                {tx.note}
+                              </p>
+                            )}
+                          </div>
+
+                          {/* Right: Price + Actions underneath */}
+                          <div className="flex shrink-0 flex-col items-end gap-2">
+                            <span
+                              className={cn(
+                                "font-mono text-sm font-black tracking-tight tabular-nums",
+                                tx.type === "RECEIVE"
+                                  ? "text-emerald-700 dark:text-emerald-400"
+                                  : "text-rose-700 dark:text-rose-400",
+                              )}
+                            >
+                              {tx.type === "RECEIVE" ? "+" : "-"}
+                              {formatTransactionAmount(tx.amount, tx.currency)}
+                            </span>
+
+                            {(proofUrls.length > 0 || isEditMode) && (
+                              <div className="flex items-center gap-1.5">
+                                {proofUrls.length > 0 && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setPreviewGallery({
+                                        urls: proofUrls,
+                                        index: 0,
+                                        title: tx.note || tx.account.name,
+                                      })
+                                    }
+                                    aria-label="View proof images"
+                                    className="inline-flex h-8 items-center gap-1 border-2 border-black bg-sky-300 px-1.5 text-black dark:border-sky-500/40 dark:bg-sky-500/15 dark:text-sky-400"
+                                  >
+                                    <ImageIcon size={12} />
+                                    {proofUrls.length > 1 && (
+                                      <span className="font-mono text-[10px] font-black leading-none">
+                                        {proofUrls.length}
+                                      </span>
+                                    )}
+                                  </button>
+                                )}
+                                {isEditMode && (
+                                  <>
+                                    <TransactionForm
+                                      accounts={accounts}
+                                      paymentMethods={paymentMethods}
+                                      mode="edit"
+                                      transaction={{
+                                        id: tx.id,
+                                        accountId: tx.accountId,
+                                        accountName: tx.account.name,
+                                        paymentMethodId: tx.paymentMethodId,
+                                        amount: tx.amount,
+                                        currency: tx.currency,
+                                        type: tx.type,
+                                        note: tx.note,
+                                        attachmentUrl: tx.attachmentUrl,
+                                        extraAttachmentUrls:
+                                          tx.extraAttachmentUrls ?? [],
+                                        date: tx.date,
+                                      }}
+                                      trigger={
+                                        <Button
+                                          variant="ghost"
+                                          size="sm"
+                                          className="h-8 w-8 border-2 border-black bg-white p-0 text-black hover:bg-sky-300 dark:border-zinc-700 dark:bg-[#1c1c1f] dark:text-sky-400 dark:hover:border-sky-500/50 dark:hover:bg-sky-500/15 dark:hover:text-sky-300"
+                                        >
+                                          <Pencil className="h-3.5 w-3.5" />
+                                        </Button>
+                                      }
+                                    />
+                                    <DeleteTransactionButton
+                                      action={async () => {
+                                        await deleteTransaction(tx.id);
+                                      }}
+                                    />
+                                  </>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop table */}
+          <div className="hidden overflow-hidden border-2 border-black bg-white shadow-[6px_6px_0px_0px_#000] sm:block dark:border-zinc-700 dark:bg-[#141416] dark:shadow-[6px_6px_0px_0px_#000]">
           <Table>
             <TableHeader>
               <TableRow className="border-b-2 border-black bg-zinc-100 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-[#1c1c1f] dark:hover:bg-[#1c1c1f]">
@@ -337,6 +501,7 @@ export const TransactionTable = ({
             </TableBody>
           </Table>
         </div>
+        </>
       )}
 
       <Dialog

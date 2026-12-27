@@ -648,7 +648,7 @@ export function TransactionForm({
                   </div>
                 </div>
 
-                <div className="grid gap-2">
+                <div className="grid gap-2 pb-4">
                   <Label>Extra Proofs / Images (Optional)</Label>
                   <div className="flex flex-col gap-3">
                     {(existingExtraUrls.length > 0 || extraFiles.length > 0) && (
